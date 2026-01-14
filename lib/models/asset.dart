@@ -4,7 +4,7 @@ part 'asset.g.dart';
 
 @HiveType(typeId: 0)
 class Asset extends HiveObject {
-
+  
   @HiveField(0)
   String id;
 
@@ -17,14 +17,27 @@ class Asset extends HiveObject {
   @HiveField(3)
   String pemegang;
 
+  // ===== KHUSUS KENDARAAN (OPSIONAL) =====
   @HiveField(4)
-  DateTime? pajakTahunan;
+  DateTime? pajakTahunanTerakhir;
+
+  @HiveField(5)
+  DateTime? pajakLimaTahunanTerakhir;
+
+  @HiveField(6)
+  String? nomorPolisi;
+
+  @HiveField(7)
+  String? jenisKendaraan;
 
   Asset({
     required this.id,
     required this.nama,
     required this.kategori,
     required this.pemegang,
-    this.pajakTahunan,
+    this.pajakTahunanTerakhir,
+    this.pajakLimaTahunanTerakhir,
+    this.nomorPolisi,
+    this.jenisKendaraan,
   });
 }

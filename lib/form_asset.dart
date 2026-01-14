@@ -15,18 +15,28 @@ class FormAsset extends StatefulWidget {
 class _FormAssetState extends State<FormAsset> {
   final namaC = TextEditingController();
   final pemegangC = TextEditingController();
+  final nopolC = TextEditingController();
+
   String kategori = "Laptop";
   final uuid = const Uuid();
 
-  @override
+  // ===== KHUSUS KENDARAAN =====
+  DateTime? pajakTahunanTerakhir;
+  DateTime? pajakLimaTahunanTerakhir;
+
+    @override
   void initState() {
     super.initState();
 
-    // Jika edit mode, isi otomatis
-    if (widget.editAsset != null) {
-      namaC.text = widget.editAsset!.nama;
-      pemegangC.text = widget.editAsset!.pemegang;
-      kategori = widget.editAsset!.kategori;
+    final asset = widget.editAsset;
+    if (asset != null) {
+      namaC.text = asset.nama;
+      pemegangC.text = asset.pemegang;
+      kategori = asset.kategori;
+
+      nopolC.text = asset.nomorPolisi ?? '';
+      pajakTahunanTerakhir = asset.pajakTahunanTerakhir;
+      pajakLimaTahunanTerakhir = asset.pajakLimaTahunanTerakhir;
     }
   }
 
@@ -46,7 +56,7 @@ class _FormAssetState extends State<FormAsset> {
             ),
 
             DropdownButtonFormField(
-              value: kategori,
+              initialValue: kategori,
               items: const [
                 DropdownMenuItem(value: "Laptop", child: Text("Laptop")),
                 DropdownMenuItem(value: "Kendaraan", child: Text("Kendaraan")),
@@ -59,30 +69,124 @@ class _FormAssetState extends State<FormAsset> {
               controller: pemegangC,
               decoration: const InputDecoration(labelText: "Pemegang Asset"),
             ),
+            if (kategori == "Kendaraan") ...[
+              const SizedBox(height: 16),
+              const Text(
+                "Data Pajak Kendaraan",
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: nopolC,
+                decoration: const InputDecoration(
+                  labelText: "Nomor Polisi",
+                  hintText: "Contoh: AG 1234 XX",
+                ),
+              ),
+              const SizedBox(height: 12),
+              ListTile(
+                title: Text(
+                  pajakTahunanTerakhir == null
+                      ? "Pilih Pajak Tahunan Terakhir"
+                      : "Pajak Tahunan: ${pajakTahunanTerakhir!.toLocal().toString().split(' ')[0]}",
+                ),
+                trailing: const Icon(Icons.calendar_today),
+                onTap: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: DateTime.now(),
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(2100),
+                  );
+
+                  if (picked != null) {
+                    setState(() => pajakTahunanTerakhir = picked);
+                  }
+                },
+              ),
+
+              ListTile(
+                title: Text(
+                  pajakLimaTahunanTerakhir == null
+                      ? "Pilih Pajak 5 Tahunan Terakhir"
+                      : "Pajak 5 Tahunan: ${pajakLimaTahunanTerakhir!.toLocal().toString().split(' ')[0]}",
+                ),
+                trailing: const Icon(Icons.calendar_today),
+                onTap: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: DateTime.now(),
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(2100),
+                  );
+
+                  if (picked != null) {
+                    setState(() => pajakLimaTahunanTerakhir = picked);
+                  }
+                },
+              ),
+            ],
 
             const SizedBox(height: 20),
 
             ElevatedButton(
               onPressed: () {
+                // VALIDASI UMUM
+                if (namaC.text.isEmpty || pemegangC.text.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text("Nama dan pemegang wajib diisi")),
+                  );
+                  return;
+                }
+
+                // VALIDASI KHUSUS KENDARAAN
+                if (kategori == "Kendaraan") {
+                  if (nopolC.text.isEmpty ||
+                      pajakTahunanTerakhir == null ||
+                      pajakLimaTahunanTerakhir == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          "Nomor polisi dan data pajak kendaraan wajib diisi",
+                        ),
+                      ),
+                    );
+                    return;
+                  }
+                }
+
                 final box = Hive.box<Asset>('assets');
 
                 if (widget.editAsset == null) {
-                  // Tambah aset baru
+                  // TAMBAH
                   final asset = Asset(
                     id: uuid.v4(),
                     nama: namaC.text,
                     kategori: kategori,
                     pemegang: pemegangC.text,
+                    nomorPolisi: kategori == "Kendaraan" ? nopolC.text : null,
+                    pajakTahunanTerakhir:
+                        kategori == "Kendaraan" ? pajakTahunanTerakhir : null,
+                    pajakLimaTahunanTerakhir:
+                        kategori == "Kendaraan" ? pajakLimaTahunanTerakhir : null,
                   );
 
                   box.add(asset);
                 } else {
-                  // Edit aset lama
-                  widget.editAsset!
+                  // EDIT
+                  final asset = widget.editAsset!;
+                  asset
                     ..nama = namaC.text
                     ..kategori = kategori
                     ..pemegang = pemegangC.text
-                    ..save();
+                    ..nomorPolisi =
+                        kategori == "Kendaraan" ? nopolC.text : null
+                    ..pajakTahunanTerakhir =
+                        kategori == "Kendaraan" ? pajakTahunanTerakhir : null
+                    ..pajakLimaTahunanTerakhir =
+                        kategori == "Kendaraan" ? pajakLimaTahunanTerakhir : null;
+
+                  asset.save();
                 }
 
                 Navigator.pop(context);

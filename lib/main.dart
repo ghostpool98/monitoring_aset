@@ -2,8 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:monitoring_aset/dashboard.dart';
+// import 'package:monitoring_aset/dashboard.dart';
 import 'models/asset.dart';
+import 'login_page.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,7 +45,7 @@ class MyApp extends StatelessWidget {
         // tested with just a hot reload.
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: const Dashboard(),
+      home: const LoginPage(),
     );
   }
 }

@@ -21,14 +21,17 @@ class AssetAdapter extends TypeAdapter<Asset> {
       nama: fields[1] as String,
       kategori: fields[2] as String,
       pemegang: fields[3] as String,
-      pajakTahunan: fields[4] as DateTime?,
+      pajakTahunanTerakhir: fields[4] as DateTime?,
+      pajakLimaTahunanTerakhir: fields[5] as DateTime?,
+      nomorPolisi: fields[6] as String?,
+      jenisKendaraan: fields[7] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, Asset obj) {
     writer
-      ..writeByte(5)
+      ..writeByte(8)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -38,7 +41,13 @@ class AssetAdapter extends TypeAdapter<Asset> {
       ..writeByte(3)
       ..write(obj.pemegang)
       ..writeByte(4)
-      ..write(obj.pajakTahunan);
+      ..write(obj.pajakTahunanTerakhir)
+      ..writeByte(5)
+      ..write(obj.pajakLimaTahunanTerakhir)
+      ..writeByte(6)
+      ..write(obj.nomorPolisi)
+      ..writeByte(7)
+      ..write(obj.jenisKendaraan);
   }
 
   @override
